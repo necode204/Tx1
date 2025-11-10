@@ -1,0 +1,35 @@
+import pandas as pd
+from sklearn.preprocessing import MinMaxScaler
+from sklearn.cluster import KMeans
+
+# 1. Đọc dữ liệu
+df = pd.read_csv("cpu.csv")
+
+# 2. Loại bỏ cột class
+data = df.drop(columns=["class"])
+
+# 3. Chuẩn hoá dữ liệu về [0,1]
+scaler = MinMaxScaler()
+data_norm = scaler.fit_transform(data)
+
+# 4. Gom cụm KMeans với k = 4
+kmeans = KMeans(n_clusters=4, random_state=0)
+labels = kmeans.fit_predict(data_norm)
+
+# Gắn nhãn cụm vào dataframe
+df["cluster"] = labels
+
+# 5. Số lượng mẫu trong mỗi cụm
+count_per_cluster = df["cluster"].value_counts()
+print("Số mẫu trong mỗi cụm:")
+print(count_per_cluster)
+
+# 6. X – Dữ liệu cần phân cụm (bạn sửa lại theo đề bài)
+X = [[100, 200, 6000, 150, 160, 125]]
+
+# Chuẩn hoá X theo scaler đã fit
+X_norm = scaler.transform(X)
+
+# Dự đoán cụm của X
+cluster_of_X = kmeans.predict(X_norm)[0]
+print("X thuộc vào cụm:", cluster_of_X)
